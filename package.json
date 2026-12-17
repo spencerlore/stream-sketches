@@ -1,0 +1,31 @@
+{
+  "name": "stream-sketches",
+  "version": "0.1.0",
+  "description": "Approximate answers over a stream in a fixed amount of memory: how many are distinct, which are most frequent, and have I seen this one.",
+  "author": "Spencer Lore",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "bin": {
+    "stream-sketches": "dist/cli.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22.18"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.0.2"
+  }
+}
