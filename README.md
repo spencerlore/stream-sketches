@@ -28,16 +28,16 @@ distinct   about 46,600, give or take 0.81%
            really 46,167, so 0.94% off
 
    count    really  line
-  43,231    43,180  /docs/1
-  21,584    21,525  /blog/2
+  43,207    43,180  /docs/1
+  21,553    21,525  /blog/2
   14,401    14,373  /shop/3
-  10,765    10,734  /help/4
-   8,833     8,799  /photos/5
-   7,319     7,258  /recipes/6
-   6,220     6,180  /docs/7
-   5,434     5,393  /blog/8
+  10,816    10,734  /help/4
+   8,835     8,799  /photos/5
+   7,300     7,258  /recipes/6
+   6,237     6,180  /docs/7
+   5,426     5,393  /blog/8
    4,828     4,785  /shop/9
-   4,386     4,351  /help/10
+   4,383     4,351  /help/10
 counts are never low, and rarely more than 500 high
 10 of these 10 belong in the real top 10
 
@@ -102,7 +102,9 @@ an item for 1%, however long the items are.
 The hash is MurmurHash3, the x86 128-bit version, written out in `src/hash.ts`. It works in
 32-bit pieces, so it needs no big integers. HyperLogLog uses the first 64 bits. With only 32,
 enough different items share a hash to spoil the count once there are hundreds of millions of
-them. The other two take one hash and step along it to get as many places as they need.
+them. The other two take one hash, step along it to get as many places as they need, and mix each
+step again. I left that second mix out at first, and with a narrow Count-Min a page that came once
+could share all its counters with the top page and be listed beside it.
 
 The HyperLogLog paper switches between two formulas when the stream is short. I built that first
 and it came out about 2.4% high around the switch, which is three times the error the 16 KB size
@@ -123,23 +125,23 @@ Count-Min with five rows, about 100,000 page views of 12,000 pages, and how much
 
 | Width | Bytes  | Bound | Half the pages | 99 in 100 |
 | ----- | ------ | ----- | -------------- | --------- |
-| 272   | 5,440  | 995   | up to 120      | up to 235 |
-| 1,360 | 27,200 | 199   | up to 12       | up to 37  |
-| 2,719 | 54,380 | 100   | up to 4        | up to 16  |
+| 272   | 5,440  | 995   | up to 120      | up to 240 |
+| 1,360 | 27,200 | 199   | up to 13       | up to 34  |
+| 2,719 | 54,380 | 100   | up to 4        | up to 15  |
 
 Bloom filter with 100,000 items in, asked about 500,000 others:
 
 | Bytes   | Hashes | Designed | Measured |
 | ------- | ------ | -------- | -------- |
-| 59,907  | 3      | 10%      | 10.03%   |
-| 119,814 | 7      | 1%       | 1.02%    |
+| 59,907  | 3      | 10%      | 10.01%   |
+| 119,814 | 7      | 1%       | 0.99%    |
 | 179,720 | 10     | 0.1%     | 0.10%    |
 
 ## Limits
 
 - Nothing can be taken back out. There is no remove in any of them.
 - Count-Min's error is a share of the whole stream. It is good for the common items and useless for
-  the rare ones. In the first run above, half the pages visited once are counted at 41 or more.
+  the rare ones. In the first run above, half the pages visited once are counted at 42 or more.
 - Merged counters are exact, but the list of names may not be. An item that just missed the list in
   every part is missing from the merged one too.
 - A Bloom filter given many more items than it was sized for ends up saying "probably" to everything.

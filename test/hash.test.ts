@@ -37,3 +37,16 @@ test('places are in range and differ between rows, for short items too', () => {
   }
   assert.ok(alike < 10, `${alike} items landed in the same column in every row`);
 });
+
+test('two items that share a place in some rows do not share them all', () => {
+  let both = 0, all = 0;
+  const first = places('first', 4, 64);
+  for (let i = 0; i < 50000; i++) {
+    const p = places(`other-${i}`, 4, 64), same = p.filter((x, row) => x === first[row]).length;
+    if (same >= 2) both++;
+    if (same === 4) all++;
+  }
+  // six pairs of rows, each shared by one item in 64 * 64
+  assert.ok(both > 40 && both < 110, `${both}`);
+  assert.ok(all <= 1, `${all}`);
+});

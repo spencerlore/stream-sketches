@@ -53,10 +53,12 @@ export function hash(item: string | Uint8Array, seed = 0): Hash {
   return [h1 >>> 0, h2 >>> 0, h3 >>> 0, h4 >>> 0];
 }
 
-// `n` places under `size` for an item, worked out from one hash: h1, h1 + h2, h1 + 2*h2 and so on.
-// It uses lanes 1 and 2 because an item of four bytes or fewer leaves 2, 3 and 4 all the same.
+// `n` places under `size` for an item, all from one hash: step along it, h1, h1 + h2, h1 + 2*h2 and
+// so on, and mix each step again. Without the second mix, two items that met in two rows of a
+// Count-Min would meet in all of them. It uses lanes 1 and 2 because an item of four bytes or
+// fewer leaves 2, 3 and 4 all the same.
 export function places(item: string, n: number, size: number): number[] {
   const [h1, h2] = hash(item), out = new Array<number>(n);
-  for (let i = 0; i < n; i++) out[i] = (h1 + i * h2) % size;
+  for (let i = 0; i < n; i++) out[i] = (finish(h1 + i * h2) >>> 0) % size;
   return out;
 }
